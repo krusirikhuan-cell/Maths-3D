@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมตอบคำถามคณิตศาสตร์หรรษา 3D - ครูศิริขวัญ นามหนวด</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Mali & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --font-cute: 'Mali', cursive;
+            --font-clean: 'Prompt', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-cute);
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* 3D Button & Card Effects */
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+        }
+
+        .btn-3d-blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 6px 0 #0369a1, 0 10px 15px rgba(2, 132, 199, 0.3);
+        }
+        .btn-3d-amber {
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            box-shadow: 0 7px 0 #b45309, 0 12px 20px rgba(245, 158, 11, 0.35);
+        }
+        .btn-3d-green {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            box-shadow: 0 6px 0 #047857, 0 10px 15px rgba(5, 150, 105, 0.3);
+        }
+        .btn-3d-pink {
+            background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+            box-shadow: 0 6px 0 #be185d, 0 10px 15px rgba(219, 39, 119, 0.3);
+        }
+        .btn-3d-purple {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+            box-shadow: 0 6px 0 #5b21b6, 0 10px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        /* 3D Title Banner */
+        .title-banner-3d {
+            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            border: 5px solid #38bdf8;
+            box-shadow: 0 8px 0 #0284c7, 0 15px 25px rgba(2, 132, 199, 0.25);
+        }
+
+        /* Quiz Card 3D */
+        .quiz-card-3d {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #cbd5e1;
+            box-shadow: 0 10px 0 #94a3b8, 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Option Cards */
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-width: 4px;
+            border-style: dashed;
+        }
+        .option-card:hover {
+            transform: translateY(-3px) scale(1.01);
+        }
+
+        /* Option A: Blue */
+        .opt-a {
+            background-color: #f0f9ff;
+            border-color: #38bdf8;
+            box-shadow: 0 6px 0 #bae6fd;
+        }
+        .opt-a.selected {
+            background-color: #bae6fd;
+            border-style: solid;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.5), 0 6px 0 #0284c7;
+            transform: scale(1.02);
+        }
+
+        /* Option B: Pink */
+        .opt-b {
+            background-color: #fdf2f8;
+            border-color: #f472b6;
+            box-shadow: 0 6px 0 #fbcfe8;
+        }
+        .opt-b.selected {
+            background-color: #fbcfe8;
+            border-style: solid;
+            border-color: #db2777;
+            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.5), 0 6px 0 #db2777;
+            transform: scale(1.02);
+        }
+
+        /* Option C: Green */
+        .opt-c {
+            background-color: #ecfdf5;
+            border-color: #34d399;
+            box-shadow: 0 6px 0 #a7f3d0;
+        }
+        .opt-c.selected {
+            background-color: #a7f3d0;
+            border-style: solid;
+            border-color: #059669;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.5), 0 6px 0 #059669;
+            transform: scale(1.02);
+        }
+
+        /* Option D: Amber/Orange */
+        .opt-d {
+            background-color: #fffbeb;
+            border-color: #fbbf24;
+            box-shadow: 0 6px 0 #fde68a;
+        }
+        .opt-d.selected {
+            background-color: #fde68a;
+            border-style: solid;
+            border-color: #d97706;
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.5), 0 6px 0 #d97706;
+            transform: scale(1.02);
+        }
+
+        /* Mascot Float Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        @keyframes floatFast {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+        }
+        .animate-mascot-left {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        .animate-mascot-right {
+            animation: floatFast 3s ease-in-out infinite;
+        }
+
+        /* Shake Animation for Wrong Answer */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Custom Scrollbar for Teacher Mode */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Decorative Background Clouds */
+        .bg-pattern {
+            background-image: radial-gradient(#38bdf8 1.5px, transparent 1.5px), radial-gradient(#f472b6 1.5px, #ffffff00 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            opacity: 0.15;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col text-slate-800 relative">
+
+    <!-- Background Decorative Layer -->
+    <div class="fixed inset-0 bg-pattern pointer-events-none z-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR -->
+    <!-- ===================================================================== -->
+    <header class="relative z-20 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 px-3 sm:px-6 py-2 flex items-center justify-between shadow-sm shrink-0">
+        <!-- Left: Mode Switchers -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="btn-mode-student" onclick="switchMode('student')" class="btn-3d btn-3d-blue text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2">
+                <i class="fa-solid fa-tv"></i>
+                <span class="hidden sm:inline">โหมดนักเรียน (ฉายจอ)</span>
+                <span class="sm:hidden">ฉายจอ</span>
+            </button>
+            <button id="btn-mode-teacher" onclick="requestTeacherMode()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 shadow-[0_4px_0_#cbd5e1] px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2">
+                <i class="fa-solid fa-chalkboard-user text-amber-500"></i>
+                <span class="hidden sm:inline">โหมดคุณครู (จัดการโจทย์)</span>
+                <span class="sm:hidden">คุณครู</span>
+            </button>
+        </div>
+
+        <!-- Center/Right: Player Login & Utilities -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Player Login Pill -->
+            <button onclick="openPlayerModal()" class="btn-3d bg-gradient-to-r from-pink-100 to-purple-100 hover:from-pink-200 hover:to-purple-200 border-2 border-pink-300 shadow-[0_4px_0_#f9a8d4] px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold text-pink-700">
+                <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i>
+                <span class="hidden md:inline text-slate-500 font-normal">ผู้เล่น:</span>
+                <span id="display-player-name" class="truncate max-w-[110px] sm:max-w-[180px]">นางฟ้าโลกสวย</span>
+                <i class="fa-solid fa-pen-to-square text-xs opacity-70"></i>
+            </button>
+
+            <!-- Sound Toggle -->
+            <button id="btn-sound" onclick="toggleSound()" title="เปิด/ปิด เสียงเอฟเฟกต์" class="btn-3d bg-emerald-100 text-emerald-700 border-2 border-emerald-300 shadow-[0_4px_0_#6ee7b7] w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm sm:text-base">
+                <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+            </button>
+
+            <!-- Fullscreen Toggle -->
+            <button id="btn-fullscreen" onclick="toggleFullscreen()" title="ขยายเต็มหน้าจอ" class="btn-3d bg-amber-100 text-amber-700 border-2 border-amber-300 shadow-[0_4px_0_#fcd34d] w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm sm:text-base">
+                <i id="icon-fullscreen" class="fa-solid fa-expand"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- STUDENT PRESENTATION SCREEN (100vh Fit, No Scrollbar) -->
+    <!-- ===================================================================== -->
+    <main id="student-screen" class="relative z-10 flex-1 flex flex-col justify-between px-3 sm:px-6 lg:px-10 py-2 sm:py-3 overflow-hidden">
+        
+        <!-- Top Row: Home Button + 3D Subject Banner + Score Badge -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+            <!-- Home / Category Select Button -->
+            <button onclick="openCategoryModal()" class="btn-3d btn-3d-blue text-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-3xl font-bold text-sm sm:text-base md:text-lg flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-house text-amber-300 text-lg sm:text-xl"></i>
+                <span class="hidden sm:inline">เลือกบทเรียน</span>
+            </button>
+
+            <!-- 3D Oval Subject Title Banner -->
+            <div class="title-banner-3d px-4 sm:px-8 py-1.5 sm:py-2.5 rounded-full flex items-center justify-center gap-2 sm:gap-4 max-w-full overflow-hidden">
+                <i class="fa-solid fa-lightbulb text-amber-400 text-xl sm:text-2xl md:text-3xl animate-pulse shrink-0"></i>
+                <div class="text-center truncate">
+                    <h1 class="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold text-sky-700 tracking-wide truncate">
+                        คณิตศาสตร์หรรษา (ป.4 - ม.3)
+                    </h1>
+                    <p id="current-category-title" class="text-xs sm:text-sm font-semibold text-pink-600 truncate">
+                        บทที่ 1 การบวกและลบ
+                    </p>
+                </div>
+                <i class="fa-solid fa-star text-yellow-400 text-xl sm:text-2xl md:text-3xl animate-spin shrink-0" style="animation-duration: 8s;"></i>
+            </div>
+
+            <!-- Score Counter -->
+            <div class="bg-white border-4 border-amber-300 shadow-[0_5px_0_#fcd34d] px-3 sm:px-5 py-1.5 sm:py-2 rounded-3xl flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-trophy text-amber-500 text-lg sm:text-xl"></i>
+                <div class="text-right">
+                    <div class="text-[10px] sm:text-xs text-slate-400 font-bold leading-none">คะแนน</div>
+                    <div id="student-score" class="text-base sm:text-xl font-bold text-amber-600 leading-tight">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Area: Mascots + Quiz Card + 4 Options -->
+        <div class="flex-1 flex items-center justify-center gap-2 lg:gap-6 my-1 sm:my-2 min-h-0">
+            
+            <!-- Left Mascot: Cute Bear (หมีน้อยนักคิด) -->
+            <div class="hidden xl:flex flex-col items-center justify-center w-44 shrink-0 animate-mascot-left">
+                <div class="bg-white/90 border-2 border-amber-300 rounded-2xl px-3 py-1.5 mb-2 shadow-sm text-center">
+                    <span class="text-xs font-bold text-amber-700">สู้ๆ นะครับเด็กๆ! 🐻</span>
+                </div>
+                <!-- Custom SVG Bear Mascot -->
+                <svg viewBox="0 0 200 220" class="w-40 h-40 drop-shadow-xl">
+                    <!-- Ears -->
+                    <circle cx="50" cy="55" r="26" fill="#92400e" stroke="#451a03" stroke-width="5"/>
+                    <circle cx="50" cy="55" r="14" fill="#fcd34d"/>
+                    <circle cx="150" cy="55" r="26" fill="#92400e" stroke="#451a03" stroke-width="5"/>
+                    <circle cx="150" cy="55" r="14" fill="#fcd34d"/>
+                    <!-- Body -->
+                    <path d="M55 140 Q100 125 145 140 L155 205 Q100 215 45 205 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="5"/>
+                    <circle cx="100" cy="175" r="18" fill="#fef08a"/>
+                    <text x="100" y="182" text-anchor="middle" font-size="20" font-weight="bold" fill="#0369a1">1+1</text>
+                    <!-- Head -->
+                    <ellipse cx="100" cy="95" rx="62" ry="52" fill="#b45309" stroke="#451a03" stroke-width="5"/>
+                    <!-- Muzzle -->
+                    <ellipse cx="100" cy="108" rx="28" ry="20" fill="#fef3c7"/>
+                    <!-- Eyes -->
+                    <circle cx="76" cy="85" r="7" fill="#1e293b"/>
+                    <circle cx="74" cy="83" r="2.5" fill="#ffffff"/>
+                    <circle cx="124" cy="85" r="7" fill="#1e293b"/>
+                    <circle cx="122" cy="83" r="2.5" fill="#ffffff"/>
+                    <!-- Cheeks -->
+                    <ellipse cx="62" cy="102" rx="9" ry="5" fill="#f43f5e" opacity="0.6"/>
+                    <ellipse cx="138" cy="102" rx="9" ry="5" fill="#f43f5e" opacity="0.6"/>
+                    <!-- Nose & Smile -->
+                    <ellipse cx="100" cy="100" rx="9" ry="6" fill="#451a03"/>
+                    <path d="M88 113 Q100 124 112 113" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Graduation/Cute Cap -->
+                    <polygon points="100,22 145,38 100,52 55,38" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+                    <line x1="145" y1="38" x2="145" y2="62" stroke="#f59e0b" stroke-width="4"/>
+                    <circle cx="145" cy="64" r="5" fill="#f59e0b"/>
+                </svg>
+            </div>
+
+            <!-- Center Main Quiz Container -->
+            <div class="flex-1 max-w-5xl h-full flex flex-col justify-between gap-2 sm:gap-3 min-h-0">
+                
+                <!-- Question Card -->
+                <div class="quiz-card-3d rounded-3xl p-3 sm:p-5 relative flex flex-col justify-center items-center text-center min-h-[120px] sm:min-h-[150px] md:min-h-[170px] shrink-0">
+                    <!-- Capsule Badge: โจทย์คำถาม + Counter -->
+                    <div class="inline-flex items-center gap-2 bg-emerald-50 border-4 border-emerald-400 text-emerald-800 px-4 py-1 rounded-full font-bold text-xs sm:text-sm md:text-base shadow-sm mb-2">
+                        <i class="fa-solid fa-circle-question text-emerald-500"></i>
+                        <span>โจทย์คำถาม</span>
+                        <span id="question-counter" class="bg-emerald-500 text-white px-2.5 py-0.5 rounded-full text-xs sm:text-sm">1/10</span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div id="question-text" class="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-slate-800 leading-snug px-2 max-w-4xl">
+                        กำลังโหลดโจทย์คำถาม...
+                    </div>
+                </div>
+
+                <!-- 4 Options Grid (A, B, C, D) -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 flex-1 min-h-0">
+                    <!-- Option A -->
+                    <button onclick="selectOption(0)" id="opt-btn-0" class="option-card opt-a rounded-3xl p-2.5 sm:p-4 flex items-center gap-3 sm:gap-4 text-left cursor-pointer h-full">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-sky-600 text-white font-bold text-xl sm:text-2xl md:text-3xl flex items-center justify-center shrink-0 shadow-[0_4px_0_#0369a1]">
+                            A
+                        </div>
+                        <span id="opt-text-0" class="text-base sm:text-xl md:text-2xl font-bold text-sky-950 leading-tight break-words">ตัวเลือก A</span>
+                    </button>
+
+                    <!-- Option B -->
+                    <button onclick="selectOption(1)" id="opt-btn-1" class="option-card opt-b rounded-3xl p-2.5 sm:p-4 flex items-center gap-3 sm:gap-4 text-left cursor-pointer h-full">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-pink-600 text-white font-bold text-xl sm:text-2xl md:text-3xl flex items-center justify-center shrink-0 shadow-[0_4px_0_#9d174d]">
+                            B
+                        </div>
+                        <span id="opt-text-1" class="text-base sm:text-xl md:text-2xl font-bold text-pink-950 leading-tight break-words">ตัวเลือก B</span>
+                    </button>
+
+                    <!-- Option C -->
+                    <button onclick="selectOption(2)" id="opt-btn-2" class="option-card opt-c rounded-3xl p-2.5 sm:p-4 flex items-center gap-3 sm:gap-4 text-left cursor-pointer h-full">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-emerald-600 text-white font-bold text-xl sm:text-2xl md:text-3xl flex items-center justify-center shrink-0 shadow-[0_4px_0_#065f46]">
+                            C
+                        </div>
+                        <span id="opt-text-2" class="text-base sm:text-xl md:text-2xl font-bold text-emerald-950 leading-tight break-words">ตัวเลือก C</span>
+                    </button>
+
+                    <!-- Option D -->
+                    <button onclick="selectOption(3)" id="opt-btn-3" class="option-card opt-d rounded-3xl p-2.5 sm:p-4 flex items-center gap-3 sm:gap-4 text-left cursor-pointer h-full">
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-amber-500 text-white font-bold text-xl sm:text-2xl md:text-3xl flex items-center justify-center shrink-0 shadow-[0_4px_0_#b45309]">
+                            D
+                        </div>
+                        <span id="opt-text-3" class="text-base sm:text-xl md:text-2xl font-bold text-amber-950 leading-tight break-words">ตัวเลือก D</span>
+                    </button>
+                </div>
+
+                <!-- Submit Button Row -->
+                <div class="flex items-center justify-center gap-4 pt-1 shrink-0">
+                    <button onclick="prevQuestion()" class="btn-3d bg-white hover:bg-slate-100 text-slate-600 border-2 border-slate-300 shadow-[0_5px_0_#cbd5e1] w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-lg sm:text-xl" title="ข้อก่อนหน้า">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <button id="btn-submit-answer" onclick="submitAnswer()" class="btn-3d btn-3d-amber text-white px-8 sm:px-14 py-2.5 sm:py-3.5 rounded-full font-bold text-lg sm:text-2xl md:text-3xl flex items-center gap-3 tracking-wide">
+                        <span>ส่งคำตอบ</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+
+                    <button onclick="nextQuestion()" class="btn-3d bg-white hover:bg-slate-100 text-slate-600 border-2 border-slate-300 shadow-[0_5px_0_#cbd5e1] w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-lg sm:text-xl" title="ข้อถัดไป">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Mascot: Cute Elephant (ช้างน้อยแสนรู้) -->
+            <div class="hidden xl:flex flex-col items-center justify-center w-44 shrink-0 animate-mascot-right">
+                <div class="bg-white/90 border-2 border-sky-300 rounded-2xl px-3 py-1.5 mb-2 shadow-sm text-center">
+                    <span class="text-xs font-bold text-sky-700">คิดให้รอบคอบนะ! 🐘</span>
+                </div>
+                <!-- Custom SVG Elephant Mascot -->
+                <svg viewBox="0 0 200 220" class="w-40 h-40 drop-shadow-xl">
+                    <!-- Big Ears -->
+                    <ellipse cx="42" cy="100" rx="34" ry="44" fill="#60a5fa" stroke="#1d4ed8" stroke-width="5"/>
+                    <ellipse cx="45" cy="100" rx="20" ry="28" fill="#fbcfe8"/>
+                    <ellipse cx="158" cy="100" rx="34" ry="44" fill="#60a5fa" stroke="#1d4ed8" stroke-width="5"/>
+                    <ellipse cx="155" cy="100" rx="20" ry="28" fill="#fbcfe8"/>
+                    <!-- Body -->
+                    <path d="M60 145 Q100 135 140 145 L148 205 Q100 215 52 205 Z" fill="#f472b6" stroke="#be185d" stroke-width="5"/>
+                    <polygon points="100,155 106,168 120,170 110,180 112,194 100,187 88,194 90,180 80,170 94,168" fill="#fef08a"/>
+                    <!-- Head -->
+                    <circle cx="100" cy="95" r="52" fill="#93c5fd" stroke="#1d4ed8" stroke-width="5"/>
+                    <!-- Eyes -->
+                    <circle cx="78" cy="82" r="7" fill="#1e293b"/>
+                    <circle cx="76" cy="80" r="2.5" fill="#ffffff"/>
+                    <circle cx="122" cy="82" r="7" fill="#1e293b"/>
+                    <circle cx="120" cy="80" r="2.5" fill="#ffffff"/>
+                    <!-- Cheeks -->
+                    <ellipse cx="64" cy="98" rx="9" ry="5" fill="#f43f5e" opacity="0.6"/>
+                    <ellipse cx="136" cy="98" rx="9" ry="5" fill="#f43f5e" opacity="0.6"/>
+                    <!-- Trunk -->
+                    <path d="M90 100 Q100 95 110 100 L114 135 Q114 152 98 150 Q86 148 92 136 Q96 132 100 136" fill="#93c5fd" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Cute Bow -->
+                    <polygon points="100,42 82,30 82,54" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+                    <polygon points="100,42 118,30 118,54" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+                    <circle cx="100" cy="42" r="6" fill="#fef08a"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Footer Credit -->
+        <footer class="text-center text-[11px] sm:text-xs md:text-sm font-semibold text-slate-600 bg-white/70 backdrop-blur-sm py-1 px-4 rounded-full mx-auto border border-white shrink-0">
+            <i class="fa-solid fa-heart text-pink-500 mr-1"></i>
+            ผู้จัดทำ: <span class="text-sky-700 font-bold">ครูศิริขวัญ นามหนวด</span> โรงเรียนบ้านดอน สพป.ชร.1
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TEACHER ADMIN SCREEN (Scrollable Management Panel) -->
+    <!-- ===================================================================== -->
+    <section id="teacher-screen" class="hidden relative z-10 flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50/95">
+        <div class="max-w-6xl mx-auto space-y-6 pb-10">
+            
+            <!-- Teacher Header Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-sky-800 flex items-center gap-2">
+                        <i class="fa-solid fa-toolbox text-amber-500"></i>
+                        ระบบจัดการคลังข้อสอบ (สำหรับคุณครู)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        ผู้จัดทำ: ครูศิริขวัญ นามหนวด โรงเรียนบ้านดอน สพป.ชร.1 | ข้อมูลจะถูกบันทึกอัตโนมัติในเครื่องนี้
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openChangePasswordModal()" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 shadow-[0_4px_0_#d8b4fe] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-key"></i> เปลี่ยนรหัสผ่าน
+                    </button>
+                    <button onclick="openResetConfirmModal()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 shadow-[0_4px_0_#fda4af] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> คืนค่าเริ่มต้น (Reset)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Selector & Creator -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                    <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-500"></i>
+                        1. เลือกหมวดหมู่คำถาม หรือสร้างหมวดหมู่ใหม่
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="new-category-input" placeholder="ชื่อหมวดหมู่ใหม่ เช่น บทที่ 7 เรขาคณิต" class="border-2 border-slate-300 focus:border-sky-500 rounded-xl px-3 py-1.5 text-sm outline-none w-56 sm:w-64">
+                        <button onclick="addNewCategory()" class="btn-3d btn-3d-green text-white px-4 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-plus"></i> สร้างหมวด
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div id="teacher-category-tabs" class="flex flex-wrap gap-2">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Add / Edit Question Form -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="form-question-title" class="text-lg font-bold text-emerald-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-emerald-500"></i>
+                        2. เพิ่มโจทย์คำถามใหม่ในหมวดนี้
+                    </h3>
+                    <button id="btn-cancel-edit" onclick="resetQuestionForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1 rounded-full font-bold">
+                        ยกเลิกการแก้ไข
+                    </button>
+                </div>
+
+                <form id="question-form" onsubmit="saveQuestionForm(event)" class="space-y-4">
+                    <input type="hidden" id="edit-question-index" value="-1">
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">โจทย์คำถาม <span class="text-rose-500">*</span></label>
+                        <textarea id="input-q-text" rows="2" required placeholder="พิมพ์โจทย์คำถามที่นี่..." class="w-full border-2 border-slate-300 focus:border-sky-500 rounded-2xl p-3 text-base outline-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Option A -->
+                        <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-sm font-bold text-sky-800">ตัวเลือก A (สีฟ้า) *</label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-300">
+                                    <input type="radio" name="correct-answer" value="0" required class="accent-emerald-600"> เฉลยข้อนี้
+                                </label>
+                            </div>
+                            <input type="text" id="input-opt-0" required placeholder="คำตอบ A" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-white outline-none">
+                        </div>
+
+                        <!-- Option B -->
+                        <div class="bg-pink-50 p-3 rounded-2xl border-2 border-pink-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-sm font-bold text-pink-800">ตัวเลือก B (สีชมพู) *</label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-300">
+                                    <input type="radio" name="correct-answer" value="1" class="accent-emerald-600"> เฉลยข้อนี้
+                                </label>
+                            </div>
+                            <input type="text" id="input-opt-1" required placeholder="คำตอบ B" class="w-full border border-pink-300 rounded-xl px-3 py-2 text-sm bg-white outline-none">
+                        </div>
+
+                        <!-- Option C -->
+                        <div class="bg-emerald-50 p-3 rounded-2xl border-2 border-emerald-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-sm font-bold text-emerald-800">ตัวเลือก C (สีเขียว) *</label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-300">
+                                    <input type="radio" name="correct-answer" value="2" class="accent-emerald-600"> เฉลยข้อนี้
+                                </label>
+                            </div>
+                            <input type="text" id="input-opt-2" required placeholder="คำตอบ C" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-white outline-none">
+                        </div>
+
+                        <!-- Option D -->
+                        <div class="bg-amber-50 p-3 rounded-2xl border-2 border-amber-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-sm font-bold text-amber-800">ตัวเลือก D (สีเหลืองส้ม) *</label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-300">
+                                    <input type="radio" name="correct-answer" value="3" class="accent-emerald-600"> เฉลยข้อนี้
+                                </label>
+                            </div>
+                            <input type="text" id="input-opt-3" required placeholder="คำตอบ D" class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">คำอธิบายเพิ่มเติม / เฉลยละเอียด (แสดงเมื่อนักเรียนตอบคำถาม)</label>
+                        <input type="text" id="input-q-explanation" placeholder="เช่น 25 + 17 = 42 เพราะหลักหน่วย 5+7=12 ทด 1..." class="w-full border-2 border-slate-300 focus:border-sky-500 rounded-2xl px-3 py-2 text-sm outline-none">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="btn-3d btn-3d-blue text-white px-6 py-2.5 rounded-2xl font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span id="btn-save-q-text">บันทึกโจทย์คำถาม</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Question List in Selected Category -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-sky-500"></i>
+                        รายการโจทย์ในหมวด: <span id="teacher-selected-cat-name" class="text-pink-600">...</span>
+                    </h3>
+                    <span id="teacher-q-count" class="bg-sky-100 text-sky-800 px-3 py-1 rounded-full text-xs font-bold">0 ข้อ</span>
+                </div>
+
+                <div id="teacher-questions-list" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS (Category Select, Feedback, Passcode, Player Name, Summary) -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Category Selection Modal -->
+    <div id="modal-category" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-sky-400 shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-[scaleIn_0.2s_ease-out]">
+            <div class="bg-gradient-to-r from-sky-500 to-blue-600 p-4 sm:p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-book-open-reader text-2xl sm:text-3xl text-amber-300"></i>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold">เลือกหมวดหมู่บทเรียน</h3>
+                        <p class="text-xs sm:text-sm text-sky-100">คลิกเลือกบทเรียนที่ต้องการเล่นเกมตอบคำถาม</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-category')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-category-list" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <!-- Category Cards injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Answer Feedback Modal -->
+    <div id="modal-feedback" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="feedback-box" class="bg-white rounded-3xl border-4 border-emerald-400 shadow-2xl max-w-lg w-full p-6 text-center space-y-4">
+            <div id="feedback-icon" class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center text-5xl shadow-inner">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 id="feedback-title" class="text-2xl sm:text-3xl font-bold text-emerald-600">เก่งมาก! ถูกต้องครับ</h3>
+            <div id="feedback-correct-ans" class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-base sm:text-lg font-bold text-emerald-900">
+                คำตอบที่ถูกต้องคือ: ...
+            </div>
+            <p id="feedback-explanation" class="text-sm sm:text-base text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                คำอธิบายเพิ่มเติม...
+            </p>
+            <div class="pt-2 flex justify-center gap-3">
+                <button id="btn-feedback-retry" onclick="closeModal('modal-feedback')" class="hidden btn-3d bg-slate-200 text-slate-700 px-6 py-2.5 rounded-full font-bold text-base">
+                    ลองตอบอีกครั้ง
+                </button>
+                <button id="btn-feedback-next" onclick="handleNextAfterFeedback()" class="btn-3d btn-3d-green text-white px-8 py-2.5 rounded-full font-bold text-lg flex items-center gap-2">
+                    <span>ข้อถัดไป</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Summary Score Modal -->
+    <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-400 shadow-2xl max-w-md w-full p-6 text-center space-y-4">
+            <div class="w-24 h-24 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-5xl border-4 border-amber-300 shadow-lg">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-amber-600">ยอดเยี่ยมมาก!</h3>
+            <p class="text-slate-600 font-semibold">คุณ <span id="summary-player-name" class="text-pink-600 font-bold">นางฟ้าโลกสวย</span> ทำแบบทดสอบเสร็จสิ้นแล้ว</p>
+            <div class="bg-gradient-to-r from-sky-50 to-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                <div class="text-sm text-slate-500 font-bold">คะแนนรวมที่ได้</div>
+                <div id="summary-final-score" class="text-4xl font-bold text-sky-600 my-1">10 / 10</div>
+                <div id="summary-category-name" class="text-xs font-bold text-pink-500">บทที่ 1</div>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <button onclick="restartCurrentCategory()" class="btn-3d btn-3d-blue text-white px-6 py-2.5 rounded-full font-bold text-base flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
+                </button>
+                <button onclick="closeModal('modal-summary'); openCategoryModal();" class="btn-3d btn-3d-amber text-white px-6 py-2.5 rounded-full font-bold text-base flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-list"></i> เลือกบทเรียนอื่น
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Teacher Passcode Modal -->
+    <div id="modal-passcode" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-3xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800">เข้าสู่โหมดคุณครู</h3>
+            <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านเพื่อจัดการคลังข้อสอบ (รหัสเริ่มต้น: 1234)</p>
+            <form onsubmit="verifyTeacherPasscode(event)" class="space-y-3">
+                <input type="password" id="input-passcode" maxlength="10" placeholder="••••" class="w-full text-center text-2xl tracking-widest font-bold border-2 border-slate-300 focus:border-amber-500 rounded-2xl py-2 outline-none">
+                <p id="passcode-error" class="hidden text-xs font-bold text-rose-500">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่!</p>
+                <div class="flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-passcode')" class="px-5 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+                    <button type="submit" class="btn-3d btn-3d-amber text-white px-6 py-2 rounded-full font-bold text-sm">ยืนยัน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Change Passcode Modal -->
+    <div id="modal-change-passcode" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-purple-400 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <h3 class="text-xl font-bold text-purple-800">เปลี่ยนรหัสผ่านคุณครู</h3>
+            <form onsubmit="saveNewPasscode(event)" class="space-y-3">
+                <input type="text" id="input-new-passcode" required minlength="4" maxlength="10" placeholder="ตั้งรหัสผ่านใหม่ (4-10 ตัว)" class="w-full text-center text-xl font-bold border-2 border-purple-300 focus:border-purple-500 rounded-2xl py-2 outline-none">
+                <div class="flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-change-passcode')" class="px-5 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+                    <button type="submit" class="btn-3d btn-3d-purple text-white px-6 py-2 rounded-full font-bold text-sm">บันทึกรหัสใหม่</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Player Name Modal -->
+    <div id="modal-player" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-pink-400 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-pink-100 text-pink-500 flex items-center justify-center text-3xl">
+                <i class="fa-solid fa-face-smile-beam"></i>
+            </div>
+            <h3 class="text-xl font-bold text-pink-700">ลงชื่อผู้เล่น / ตัวแทนห้อง</h3>
+            <p class="text-xs text-slate-500">ระบุชื่อเล่นน่ารักๆ หรือชื่อกลุ่มที่ออกมาตอบคำถามหน้าชั้นเรียน</p>
+            <form onsubmit="savePlayerName(event)" class="space-y-3">
+                <input type="text" id="input-player-name" required maxlength="25" placeholder="เช่น นางฟ้าโลกสวย, กลุ่มดาวเสาร์" class="w-full text-center text-lg font-bold border-2 border-pink-300 focus:border-pink-500 rounded-2xl py-2 px-3 outline-none">
+                <div class="flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-player')" class="px-5 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+                    <button type="submit" class="btn-3d btn-3d-pink text-white px-6 py-2 rounded-full font-bold text-sm">ตกลง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Reset Confirmation Modal -->
+    <div id="modal-reset-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-rose-400 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-3xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-bold text-rose-700">ยืนยันการคืนค่าเริ่มต้น?</h3>
+            <p class="text-sm text-slate-600">โจทย์ที่คุณครูเพิ่มหรือแก้ไขไว้ทั้งหมดจะถูกล้างและกลับเป็นโจทย์มาตรฐานเริ่มต้น</p>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeModal('modal-reset-confirm')" class="px-5 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+                <button onclick="confirmResetData()" class="btn-3d bg-rose-500 text-white shadow-[0_4px_0_#be123c] px-6 py-2 rounded-full font-bold text-sm">ยืนยันคืนค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-msg" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-text">แจ้งเตือน</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ===================================================================== -->
+    <script>
+        // =================================================================
+        // 1. DEFAULT QUESTION BANK DATA (คณิตศาสตร์ ป.4 - ป.6, 6 หมวดหมู่)
+        // =================================================================
+        const DEFAULT_QUIZ_DATA = [
+            {
+                id: "cat-1",
+                title: "บทที่ 1 การบวกและลบ",
+                icon: "fa-plus-minus",
+                color: "sky",
+                questions: [
+                    { q: "ผลลัพธ์ของ 45,670 + 23,450 เท่ากับข้อใด?", options: ["68,120", "69,120", "69,020", "70,120"], answer: 1, explanation: "45,670 + 23,450 = 69,120 (หลักร้อย 600+400=1,000 ทด 1 ในหลักพัน)" },
+                    { q: "แม่มีเงิน 50,000 บาท ซื้อตู้เย็นราคา 18,900 บาท แม่จะเหลือเงินกี่บาท?", options: ["31,100 บาท", "32,100 บาท", "31,900 บาท", "30,100 บาท"], answer: 0, explanation: "50,000 - 18,900 = 31,100 บาท" },
+                    { q: "จำนวนใดบวกกับ 12,500 แล้วได้ผลลัพธ์เท่ากับ 30,000?", options: ["18,500", "17,500", "16,500", "27,500"], answer: 1, explanation: "นำ 30,000 - 12,500 = 17,500" },
+                    { q: "ผลลบของ 100,000 - 45,678 คือข้อใด?", options: ["54,322", "55,322", "54,432", "64,322"], answer: 0, explanation: "100,000 - 45,678 = 54,322" },
+                    { q: "โรงเรียนมีนักเรียนชาย 1,245 คน นักเรียนหญิง 1,389 คน มีนักเรียนทั้งหมดกี่คน?", options: ["2,534 คน", "2,624 คน", "2,634 คน", "2,734 คน"], answer: 2, explanation: "1,245 + 1,389 = 2,634 คน" }
+                ]
+            },
+            {
+                id: "cat-2",
+                title: "บทที่ 2 การคูณและหาร",
+                icon: "fa-xmark",
+                color: "pink",
+                questions: [
+                    { q: "ผลคูณของ 125 × 8 เท่ากับเท่าใด?", options: ["800", "900", "1,000", "1,200"], answer: 2, explanation: "125 × 8 = 1,000 เป็นคู่จำนวนที่ควรจำให้แม่นยำ" },
+                    { q: "มีส้ม 480 ผล จัดใส่ถุง ถุงละ 12 ผล จะได้ทั้งหมดกี่ถุง?", options: ["30 ถุง", "40 ถุง", "42 ถุง", "48 ถุง"], answer: 1, explanation: "480 ÷ 12 = 40 ถุง (เพราะ 12 × 4 = 48)" },
+                    { q: "ผลลัพธ์ของ 34 × 25 เท่ากับข้อใด?", options: ["750", "800", "850", "950"], answer: 2, explanation: "34 × 25 = 850" },
+                    { q: "1,440 ÷ 15 มีค่าเท่ากับเท่าใด?", options: ["86", "94", "96", "106"], answer: 2, explanation: "1,440 ÷ 15 = 96" },
+                    { q: "สมุดราคาเล่มละ 18 บาท ถ้าซื้อ 45 เล่ม ต้องจ่ายเงินทั้งหมดกี่บาท?", options: ["710 บาท", "810 บาท", "820 บาท", "910 บาท"], answer: 1, explanation: "18 × 45 = 810 บาท" }
+                ]
+            },
+            {
+                id: "cat-3",
+                title: "บทที่ 3 การบวก ลบ คูณ หารระคน",
+                icon: "fa-calculator",
+                color: "emerald",
+                questions: [
+                    { q: "ผลลัพธ์ของ (120 + 80) ÷ 4 เท่ากับข้อใด?", options: ["40", "50", "60", "140"], answer: 1, explanation: "ทำในวงเล็บก่อน: 120 + 80 = 200 แล้วหารด้วย 4 ได้ 50" },
+                    { q: "ค่าของ 50 + 10 × 5 เท่ากับเท่าใด?", options: ["300", "100", "65", "250"], answer: 1, explanation: "ตามลำดับการคำนวณ ต้องทำคูณก่อนบวก: 10 × 5 = 50 แล้ว 50 + 50 = 100" },
+                    { q: "ผลลัพธ์ของ 500 - (25 × 12) คือข้อใด?", options: ["200", "250", "300", "150"], answer: 0, explanation: "25 × 12 = 300 จากนั้นนำ 500 - 300 = 200" },
+                    { q: "มีเงิน 1,000 บาท ซื้อเสื้อ 2 ตัว ราคาตัวละ 350 บาท จะเหลือเงินกี่บาท?", options: ["200 บาท", "300 บาท", "350 บาท", "650 บาท"], answer: 1, explanation: "1,000 - (2 × 350) = 1,000 - 700 = 300 บาท" },
+                    { q: "ค่าของ (450 ÷ 9) + (15 × 4) เท่ากับข้อใด?", options: ["100", "110", "120", "130"], answer: 1, explanation: "(450 ÷ 9) = 50 และ (15 × 4) = 60 นำมาบวกกันได้ 50 + 60 = 110" }
+                ]
+            },
+            {
+                id: "cat-4",
+                title: "บทที่ 4 จำนวนเต็ม",
+                icon: "fa-temperature-half",
+                color: "amber",
+                questions: [
+                    { q: "ข้อใดเรียงลำดับจำนวนเต็มจากน้อยไปมากได้ถูกต้อง?", options: ["-2, -5, 0, 3", "-5, -2, 0, 3", "0, -2, -5, 3", "3, 0, -2, -5"], answer: 1, explanation: "จำนวนเต็มลบยิ่งมีค่าสัมบูรณ์มาก ยิ่งมีค่าน้อย ดังนั้น -5 < -2 < 0 < 3" },
+                    { q: "ผลลัพธ์ของ (-8) + 12 เท่ากับเท่าใด?", options: ["-20", "-4", "4", "20"], answer: 2, explanation: "(-8) + 12 = 4 (มีหนี้ 8 บาท มีเงิน 12 บาท ใช้หนี้แล้วเหลือ 4 บาท)" },
+                    { q: "ผลลัพธ์ของ (-7) + (-9) เท่ากับข้อใด?", options: ["-16", "-2", "2", "16"], answer: 0, explanation: "จำนวนเต็มลบบวกจำนวนเต็มลบ ได้ผลลัพธ์เป็นจำนวนเต็มลบ: -(7 + 9) = -16" },
+                    { q: "อุณหภูมิยอดดอยอินทนนท์ตอนเช้า -2 องศาเซลเซียส ตอนบ่ายสูงขึ้น 9 องศาเซลเซียส ตอนบ่ายอุณหภูมิเท่าใด?", options: ["-11 องศา", "-7 องศา", "7 องศา", "11 องศา"], answer: 2, explanation: "-2 + 9 = 7 องศาเซลเซียส" },
+                    { q: "ผลคูณของ (-6) × (-5) เท่ากับเท่าใด?", options: ["-30", "-11", "11", "30"], answer: 3, explanation: "จำนวนเต็มลบคูณจำนวนเต็มลบ ผลลัพธ์เป็นจำนวนเต็มบวก: (-6) × (-5) = 30" }
+                ]
+            },
+            {
+                id: "cat-5",
+                title: "บทที่ 5 เศษส่วน ทศนิยมและจำนวนตรรกยะ",
+                icon: "fa-chart-pie",
+                color: "purple",
+                questions: [
+                    { q: "ผลบวกของ 1/4 + 2/4 เท่ากับข้อใด?", options: ["3/8", "3/4", "2/4", "1/2"], answer: 1, explanation: "ตัวส่วนเท่ากัน นำตัวเศษบวกกันได้เลย: (1 + 2)/4 = 3/4" },
+                    { q: "เศษส่วน 3/5 เขียนในรูปทศนิยมได้ตรงกับข้อใด?", options: ["0.3", "0.35", "0.6", "0.75"], answer: 2, explanation: "3/5 = 6/10 = 0.6" },
+                    { q: "ผลลัพธ์ของ 2.45 + 1.35 เท่ากับข้อใด?", options: ["3.70", "3.80", "3.85", "4.80"], answer: 1, explanation: "2.45 + 1.35 = 3.80" },
+                    { q: "มีเค้ก 1 ก้อน แบ่งให้เพื่อนไป 3/8 ของก้อน จะเหลือเค้กคิดเป็นเศษส่วนเท่าใด?", options: ["3/8", "4/8", "5/8", "6/8"], answer: 2, explanation: "1 - 3/8 = 8/8 - 3/8 = 5/8 ของก้อน" },
+                    { q: "ข้อใดมีค่ามากที่สุด?", options: ["0.5", "0.49", "0.09", "0.499"], answer: 0, explanation: "0.5 = 0.500 ซึ่งมากกว่า 0.499, 0.49 และ 0.09" }
+                ]
+            },
+            {
+                id: "cat-6",
+                title: "บทที่ 6 เลขยกกำลัง",
+                icon: "fa-superscript",
+                color: "rose",
+                questions: [
+                    { q: "2⁴ (สองยกกำลังสี่) มีค่าเท่ากับเท่าใด?", options: ["6", "8", "16", "32"], answer: 2, explanation: "2⁴ = 2 × 2 × 2 × 2 = 16" },
+                    { q: "ข้อใดหมายถึง 5³ (ห้ายกกำลังสาม)?", options: ["5 + 5 + 5", "5 × 3", "5 × 5 × 5", "3 × 3 × 3 × 3 × 3"], answer: 2, explanation: "5³ หมายถึง 5 คูณกัน 3 ตัว คือ 5 × 5 × 5 = 125" },
+                    { q: "10³ มีค่าเท่ากับข้อใด?", options: ["30", "100", "1,000", "10,000"], answer: 2, explanation: "10³ = 10 × 10 × 10 = 1,000" },
+                    { q: "ผลลัพธ์ของ 3² + 4² เท่ากับเท่าใด?", options: ["14", "25", "49", "12"], answer: 1, explanation: "3² = 9 และ 4² = 16 นำมาบวกกันได้ 9 + 16 = 25" },
+                    { q: "จำนวน 81 เขียนในรูปเลขยกกำลังได้ตรงกับข้อใด?", options: ["3³", "3⁴", "9³", "27²"], answer: 1, explanation: "3⁴ = 3 × 3 × 3 × 3 = 81" }
+                ]
+            }
+        ];
+
+        // =================================================================
+        // 2. APPLICATION STATE & LOCAL STORAGE
+        // =================================================================
+        const STORAGE_KEY_DATA = "krukwan_math_quiz_data_v1";
+        const STORAGE_KEY_PASS = "krukwan_math_quiz_pass_v1";
+        const STORAGE_KEY_PLAYER = "krukwan_math_quiz_player_v1";
+
+        let quizData = [];
+        let currentCategoryIndex = 0;
+        let currentQuestionIndex = 0;
+        let selectedOptionIndex = null;
+        let score = 0;
+        let answeredQuestions = new Set(); // Track scored questions in current session
+        let soundEnabled = true;
+        let teacherSelectedCategoryIndex = 0;
+
+        // =================================================================
+        // 3. SOUND EFFECTS ENGINE (Tone.js)
+        // =================================================================
+        let synth = null;
+
+        async function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.1, sustain: 0.2, release: 0.4 }
+                }).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!synth) {
+                    Tone.start();
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'select') {
+                    synth.triggerAttackRelease("E5", "16n", now);
+                } else if (type === 'correct') {
+                    // Bright cheerful major chord arpeggio
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                    setTimeout(() => {
+                        if (synth) synth.triggerAttackRelease(["E5", "G5", "C6"], "4n");
+                    }, 150);
+                } else if (type === 'wrong') {
+                    // Gentle low bounce sound
+                    synth.triggerAttackRelease("A3", "8n", now);
+                    synth.triggerAttackRelease("F3", "4n", now + 0.15);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {
+                console.warn("Audio playback skipped:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            const btn = document.getElementById('btn-sound');
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                btn.classList.replace('bg-slate-200', 'bg-emerald-100');
+                btn.classList.replace('text-slate-500', 'text-emerald-700');
+                playSound('click');
+                showToast("เปิดเสียงเอฟเฟกต์แล้ว");
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                btn.classList.replace('bg-emerald-100', 'bg-slate-200');
+                btn.classList.replace('text-emerald-700', 'text-slate-500');
+                showToast("ปิดเสียงเอฟเฟกต์แล้ว");
+            }
+        }
+
+        // =================================================================
+        // 4. INITIALIZATION & DATA PERSISTENCE
+        // =================================================================
+        function loadAppState() {
+            const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+            if (savedData) {
+                try {
+                    quizData = JSON.parse(savedData);
+                } catch (e) {
+                    quizData = JSON.parse(JSON.stringify(DEFAULT_QUIZ_DATA));
+                }
+            } else {
+                quizData = JSON.parse(JSON.stringify(DEFAULT_QUIZ_DATA));
+                saveQuizData();
+            }
+
+            const savedPlayer = localStorage.getItem(STORAGE_KEY_PLAYER);
+            if (savedPlayer) {
+                document.getElementById('display-player-name').textContent = savedPlayer;
+            }
+        }
+
+        function saveQuizData() {
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(quizData));
+        }
+
+        function getTeacherPasscode() {
+            return localStorage.getItem(STORAGE_KEY_PASS) || "1234";
+        }
+
+        // =================================================================
+        // 5. STUDENT PRESENTATION LOGIC
+        // =================================================================
+        function renderQuestion() {
+            const category = quizData[currentCategoryIndex];
+            if (!category || category.questions.length === 0) {
+                document.getElementById('current-category-title').textContent = category ? category.title : "ไม่มีหมวดหมู่";
+                document.getElementById('question-counter').textContent = "0/0";
+                document.getElementById('question-text').textContent = "ยังไม่มีโจทย์คำถามในหมวดหมู่นี้ (คุณครูสามารถเพิ่มโจทย์ได้ในโหมดคุณครู)";
+                for (let i = 0; i < 4; i++) {
+                    document.getElementById(`opt-text-${i}`).textContent = "-";
+                    document.getElementById(`opt-btn-${i}`).classList.remove('selected');
+                }
+                return;
+            }
+
+            if (currentQuestionIndex >= category.questions.length) {
+                currentQuestionIndex = 0;
+            }
+
+            const qObj = category.questions[currentQuestionIndex];
+            selectedOptionIndex = null;
+
+            // Update Header & Badges
+            document.getElementById('current-category-title').textContent = category.title;
+            document.getElementById('question-counter').textContent = `${currentQuestionIndex + 1}/${category.questions.length}`;
+            document.getElementById('question-text').textContent = qObj.q;
+            document.getElementById('student-score').textContent = score;
+
+            // Update Options
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                const txt = document.getElementById(`opt-text-${i}`);
+                btn.classList.remove('selected');
+                txt.textContent = qObj.options[i] || "";
+            }
+        }
+
+        function selectOption(index) {
+            playSound('select');
+            selectedOptionIndex = index;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                if (i === index) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            }
+        }
+
+        function submitAnswer() {
+            const category = quizData[currentCategoryIndex];
+            if (!category || category.questions.length === 0) return;
+
+            if (selectedOptionIndex === null) {
+                playSound('wrong');
+                const grid = document.getElementById('options-grid');
+                grid.classList.remove('animate-shake');
+                void grid.offsetWidth; // trigger reflow
+                grid.classList.add('animate-shake');
+                showToast("กรุณาเลือกคำตอบ A, B, C หรือ D ก่อนกดส่งครับ!");
+                return;
+            }
+
+            const qObj = category.questions[currentQuestionIndex];
+            const isCorrect = (selectedOptionIndex === qObj.answer);
+            const optionLetters = ["A", "B", "C", "D"];
+            const correctText = `${optionLetters[qObj.answer]}. ${qObj.options[qObj.answer]}`;
+
+            const modal = document.getElementById('modal-feedback');
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const correctAnsBox = document.getElementById('feedback-correct-ans');
+            const expBox = document.getElementById('feedback-explanation');
+            const btnRetry = document.getElementById('btn-feedback-retry');
+            const btnNext = document.getElementById('btn-feedback-next');
+
+            if (isCorrect) {
+                playSound('correct');
+                triggerConfetti();
+
+                // Award score once per question
+                const qKey = `${currentCategoryIndex}-${currentQuestionIndex}`;
+                if (!answeredQuestions.has(qKey)) {
+                    score++;
+                    answeredQuestions.add(qKey);
+                    document.getElementById('student-score').textContent = score;
+                }
+
+                box.className = "bg-white rounded-3xl border-4 border-emerald-400 shadow-2xl max-w-lg w-full p-6 text-center space-y-4";
+                icon.className = "w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center text-5xl shadow-inner";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                title.className = "text-2xl sm:text-3xl font-bold text-emerald-600";
+                title.textContent = "เก่งมาก! ถูกต้องครับ 🎉";
+                correctAnsBox.className = "bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-base sm:text-lg font-bold text-emerald-900";
+                correctAnsBox.textContent = `เฉลย: ${correctText}`;
+                btnRetry.classList.add('hidden');
+                btnNext.textContent = (currentQuestionIndex === category.questions.length - 1) ? "ดูสรุปคะแนน" : "ข้อถัดไป";
+            } else {
+                playSound('wrong');
+                box.className = "bg-white rounded-3xl border-4 border-rose-400 shadow-2xl max-w-lg w-full p-6 text-center space-y-4";
+                icon.className = "w-20 h-20 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-5xl shadow-inner";
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                title.className = "text-2xl sm:text-3xl font-bold text-rose-600";
+                title.textContent = "ยังไม่ถูกนะ ลองดูใหม่ครับ!";
+                correctAnsBox.className = "bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-base sm:text-lg font-bold text-amber-900";
+                correctAnsBox.textContent = `เฉลยที่ถูกต้องคือ: ${correctText}`;
+                btnRetry.classList.remove('hidden');
+                btnNext.textContent = (currentQuestionIndex === category.questions.length - 1) ? "ดูสรุปคะแนน" : "ข้ามไปข้อถัดไป";
+            }
+
+            if (qObj.explanation && qObj.explanation.trim() !== "") {
+                expBox.textContent = `💡 คำอธิบาย: ${qObj.explanation}`;
+                expBox.classList.remove('hidden');
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function handleNextAfterFeedback() {
+            closeModal('modal-feedback');
+            const category = quizData[currentCategoryIndex];
+            if (currentQuestionIndex < category.questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                // Show Summary Screen
+                playSound('win');
+                triggerConfetti();
+                document.getElementById('summary-player-name').textContent = document.getElementById('display-player-name').textContent;
+                document.getElementById('summary-final-score').textContent = `${score} / ${category.questions.length}`;
+                document.getElementById('summary-category-name').textContent = category.title;
+                document.getElementById('modal-summary').classList.remove('hidden');
+            }
+        }
+
+        function prevQuestion() {
+            playSound('click');
+            const category = quizData[currentCategoryIndex];
+            if (!category || category.questions.length === 0) return;
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            } else {
+                showToast("นี่คือข้อแรกแล้วครับ");
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            const category = quizData[currentCategoryIndex];
+            if (!category || category.questions.length === 0) return;
+            if (currentQuestionIndex < category.questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showToast("ถึงข้อสุดท้ายของหมวดนี้แล้วครับ");
+            }
+        }
+
+        function restartCurrentCategory() {
+            playSound('click');
+            closeModal('modal-summary');
+            currentQuestionIndex = 0;
+            score = 0;
+            answeredQuestions.clear();
+            renderQuestion();
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    zIndex: 9999
+                });
+            }
+        }
+
+        // =================================================================
+        // 6. CATEGORY MODAL LOGIC
+        // =================================================================
+        function openCategoryModal() {
+            playSound('click');
+            const list = document.getElementById('modal-category-list');
+            list.innerHTML = "";
+
+            const colorClasses = [
+                "from-sky-400 to-blue-500 border-sky-200",
+                "from-pink-400 to-rose-500 border-pink-200",
+                "from-emerald-400 to-teal-500 border-emerald-200",
+                "from-amber-400 to-orange-500 border-amber-200",
+                "from-purple-400 to-indigo-500 border-purple-200",
+                "from-cyan-400 to-sky-600 border-cyan-200"
+            ];
+
+            quizData.forEach((cat, idx) => {
+                const colorClass = colorClasses[idx % colorClasses.length];
+                const isActive = (idx === currentCategoryIndex);
+                const card = document.createElement('button');
+                card.className = `btn-3d bg-gradient-to-br ${colorClass} text-white p-4 rounded-2xl text-left flex items-center justify-between shadow-md border-2 ${isActive ? 'ring-4 ring-amber-300' : ''}`;
+                card.onclick = () => {
+                    playSound('select');
+                    currentCategoryIndex = idx;
+                    currentQuestionIndex = 0;
+                    score = 0;
+                    answeredQuestions.clear();
+                    renderQuestion();
+                    closeModal('modal-category');
+                };
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid ${cat.icon || 'fa-book'}"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-base sm:text-lg leading-tight">${cat.title}</div>
+                            <div class="text-xs text-white/90 mt-1">จำนวน ${cat.questions.length} ข้อ</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-play-circle text-2xl opacity-80"></i>
+                `;
+                list.appendChild(card);
+            });
+
+            document.getElementById('modal-category').classList.remove('hidden');
+        }
+
+        // =================================================================
+        // 7. MODE SWITCHING & PASSCODE PROTECTION
+        // =================================================================
+        function switchMode(mode) {
+            playSound('click');
+            const studentScreen = document.getElementById('student-screen');
+            const teacherScreen = document.getElementById('teacher-screen');
+            const btnStudent = document.getElementById('btn-mode-student');
+            const btnTeacher = document.getElementById('btn-mode-teacher');
+
+            if (mode === 'student') {
+                studentScreen.classList.remove('hidden');
+                teacherScreen.classList.add('hidden');
+                btnStudent.className = "btn-3d btn-3d-blue text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2";
+                btnTeacher.className = "btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 shadow-[0_4px_0_#cbd5e1] px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2";
+                renderQuestion();
+            } else {
+                studentScreen.classList.add('hidden');
+                teacherScreen.classList.remove('hidden');
+                btnTeacher.className = "btn-3d btn-3d-amber text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2";
+                btnStudent.className = "btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 shadow-[0_4px_0_#cbd5e1] px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm md:text-base flex items-center gap-2";
+                renderTeacherPanel();
+            }
+        }
+
+        function requestTeacherMode() {
+            playSound('click');
+            // If already in teacher mode, do nothing
+            if (!document.getElementById('teacher-screen').classList.contains('hidden')) return;
+            
+            document.getElementById('input-passcode').value = "";
+            document.getElementById('passcode-error').classList.add('hidden');
+            document.getElementById('modal-passcode').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-passcode').focus(), 100);
+        }
+
+        function verifyTeacherPasscode(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-passcode').value;
+            if (input === getTeacherPasscode()) {
+                playSound('correct');
+                closeModal('modal-passcode');
+                teacherSelectedCategoryIndex = currentCategoryIndex;
+                switchMode('teacher');
+            } else {
+                playSound('wrong');
+                document.getElementById('passcode-error').classList.remove('hidden');
+            }
+        }
+
+        function openChangePasswordModal() {
+            playSound('click');
+            document.getElementById('input-new-passcode').value = "";
+            document.getElementById('modal-change-passcode').classList.remove('hidden');
+        }
+
+        function saveNewPasscode(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('input-new-passcode').value.trim();
+            if (newPass.length >= 4) {
+                localStorage.setItem(STORAGE_KEY_PASS, newPass);
+                playSound('correct');
+                closeModal('modal-change-passcode');
+                showToast("เปลี่ยนรหัสผ่านคุณครูเรียบร้อยแล้ว!");
+            }
+        }
+
+        // =================================================================
+        // 8. TEACHER CRUD OPERATIONS
+        // =================================================================
+        function renderTeacherPanel() {
+            // Render Category Tabs
+            const tabsContainer = document.getElementById('teacher-category-tabs');
+            tabsContainer.innerHTML = "";
+
+            quizData.forEach((cat, idx) => {
+                const isSelected = (idx === teacherSelectedCategoryIndex);
+                const btn = document.createElement('button');
+                btn.className = isSelected
+                    ? "btn-3d btn-3d-blue text-white px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2";
+                btn.onclick = () => {
+                    playSound('click');
+                    teacherSelectedCategoryIndex = idx;
+                    resetQuestionForm();
+                    renderTeacherPanel();
+                };
+                btn.innerHTML = `<span>${cat.title}</span> <span class="bg-white/25 px-2 py-0.5 rounded-full text-xs">${cat.questions.length}</span>`;
+                tabsContainer.appendChild(btn);
+            });
+
+            // Render Questions List
+            const selectedCat = quizData[teacherSelectedCategoryIndex];
+            document.getElementById('teacher-selected-cat-name').textContent = selectedCat ? selectedCat.title : "";
+            document.getElementById('teacher-q-count').textContent = `${selectedCat ? selectedCat.questions.length : 0} ข้อ`;
+
+            const listContainer = document.getElementById('teacher-questions-list');
+            listContainer.innerHTML = "";
+
+            if (!selectedCat || selectedCat.questions.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-8 text-slate-400 font-bold">ยังไม่มีโจทย์ในหมวดหมู่นี้ เพิ่มโจทย์ใหม่ได้ที่ฟอร์มด้านบน</div>`;
+                return;
+            }
+
+            const letters = ["A", "B", "C", "D"];
+            selectedCat.questions.forEach((qItem, qIdx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "border-2 border-slate-200 hover:border-sky-300 rounded-2xl p-4 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition";
+                
+                const optionsHtml = qItem.options.map((opt, oIdx) => {
+                    const isAns = (oIdx === qItem.answer);
+                    return `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold mr-1.5 mb-1 ${isAns ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600'}">
+                        ${letters[oIdx]}: ${opt} ${isAns ? '<i class="fa-solid fa-check ml-1"></i>' : ''}
+                    </span>`;
+                }).join("");
+
+                itemDiv.innerHTML = `
+                    <div class="space-y-1.5 flex-1">
+                        <div class="font-bold text-slate-800 text-base">
+                            <span class="text-sky-600 mr-1">ข้อที่ ${qIdx + 1}.</span> ${qItem.q}
+                        </div>
+                        <div>${optionsHtml}</div>
+                        ${qItem.explanation ? `<div class="text-xs text-slate-500"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>เฉลยละเอียด: ${qItem.explanation}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="projectQuestionToScreen(${qIdx})" class="btn-3d btn-3d-green text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" title="ฉายข้อนี้ขึ้นจอทันที">
+                            <i class="fa-solid fa-display"></i> ฉายขึ้นจอ
+                        </button>
+                        <button onclick="editQuestion(${qIdx})" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-pen"></i> แก้ไข
+                        </button>
+                        <button onclick="deleteQuestion(${qIdx})" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-trash"></i> ลบ
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(itemDiv);
+            });
+        }
+
+        function addNewCategory() {
+            const input = document.getElementById('new-category-input');
+            const title = input.value.trim();
+            if (!title) {
+                showToast("กรุณากรอกชื่อหมวดหมู่ใหม่");
+                return;
+            }
+            playSound('correct');
+            quizData.push({
+                id: "cat-" + Date.now(),
+                title: title,
+                icon: "fa-star",
+                color: "sky",
+                questions: []
+            });
+            saveQuizData();
+            input.value = "";
+            teacherSelectedCategoryIndex = quizData.length - 1;
+            renderTeacherPanel();
+            showToast(`สร้างหมวดหมู่ "${title}" เรียบร้อย!`);
+        }
+
+        function saveQuestionForm(e) {
+            e.preventDefault();
+            const qText = document.getElementById('input-q-text').value.trim();
+            const opt0 = document.getElementById('input-opt-0').value.trim();
+            const opt1 = document.getElementById('input-opt-1').value.trim();
+            const opt2 = document.getElementById('input-opt-2').value.trim();
+            const opt3 = document.getElementById('input-opt-3').value.trim();
+            const explanation = document.getElementById('input-q-explanation').value.trim();
+            const answerRadio = document.querySelector('input[name="correct-answer"]:checked');
+
+            if (!answerRadio) {
+                showToast("กรุณาเลือกเฉลยข้อที่ถูกต้อง (A, B, C หรือ D)");
+                return;
+            }
+
+            const newQuestionObj = {
+                q: qText,
+                options: [opt0, opt1, opt2, opt3],
+                answer: parseInt(answerRadio.value, 10),
+                explanation: explanation
+            };
+
+            const editIndex = parseInt(document.getElementById('edit-question-index').value, 10);
+            if (editIndex >= 0) {
+                quizData[teacherSelectedCategoryIndex].questions[editIndex] = newQuestionObj;
+                showToast("อัปเดตโจทย์คำถามเรียบร้อยแล้ว!");
+            } else {
+                quizData[teacherSelectedCategoryIndex].questions.push(newQuestionObj);
+                showToast("เพิ่มโจทย์คำถามใหม่เรียบร้อยแล้ว!");
+            }
+
+            playSound('correct');
+            saveQuizData();
+            resetQuestionForm();
+            renderTeacherPanel();
+        }
+
+        function editQuestion(qIdx) {
+            playSound('click');
+            const qObj = quizData[teacherSelectedCategoryIndex].questions[qIdx];
+            document.getElementById('edit-question-index').value = qIdx;
+            document.getElementById('input-q-text').value = qObj.q;
+            document.getElementById('input-opt-0').value = qObj.options[0];
+            document.getElementById('input-opt-1').value = qObj.options[1];
+            document.getElementById('input-opt-2').value = qObj.options[2];
+            document.getElementById('input-opt-3').value = qObj.options[3];
+            document.getElementById('input-q-explanation').value = qObj.explanation || "";
+
+            const radios = document.querySelectorAll('input[name="correct-answer"]');
+            radios.forEach(r => {
+                r.checked = (parseInt(r.value, 10) === qObj.answer);
+            });
+
+            document.getElementById('form-question-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> กำลังแก้ไขโจทย์ข้อที่ ${qIdx + 1}`;
+            document.getElementById('btn-save-q-text').textContent = "บันทึกการแก้ไข";
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('question-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuestionForm() {
+            document.getElementById('question-form').reset();
+            document.getElementById('edit-question-index').value = "-1";
+            document.getElementById('form-question-title').innerHTML = `<i class="fa-solid fa-circle-plus text-emerald-500"></i> 2. เพิ่มโจทย์คำถามใหม่ในหมวดนี้`;
+            document.getElementById('btn-save-q-text').textContent = "บันทึกโจทย์คำถาม";
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteQuestion(qIdx) {
+            playSound('wrong');
+            quizData[teacherSelectedCategoryIndex].questions.splice(qIdx, 1);
+            saveQuizData();
+            renderTeacherPanel();
+            showToast("ลบโจทย์คำถามเรียบร้อยแล้ว");
+        }
+
+        function projectQuestionToScreen(qIdx) {
+            playSound('select');
+            currentCategoryIndex = teacherSelectedCategoryIndex;
+            currentQuestionIndex = qIdx;
+            switchMode('student');
+            showToast(`ฉายโจทย์ข้อที่ ${qIdx + 1} ขึ้นหน้าจอแล้ว!`);
+        }
+
+        function openResetConfirmModal() {
+            playSound('click');
+            document.getElementById('modal-reset-confirm').classList.remove('hidden');
+        }
+
+        function confirmResetData() {
+            playSound('correct');
+            quizData = JSON.parse(JSON.stringify(DEFAULT_QUIZ_DATA));
+            saveQuizData();
+            teacherSelectedCategoryIndex = 0;
+            currentCategoryIndex = 0;
+            currentQuestionIndex = 0;
+            score = 0;
+            answeredQuestions.clear();
+            closeModal('modal-reset-confirm');
+            renderTeacherPanel();
+            showToast("คืนค่าโจทย์มาตรฐานเริ่มต้นเรียบร้อยแล้ว!");
+        }
+
+        // =================================================================
+        // 9. UTILITIES (Player Name, Fullscreen, Modals, Toast)
+        // =================================================================
+        function openPlayerModal() {
+            playSound('click');
+            document.getElementById('input-player-name').value = document.getElementById('display-player-name').textContent;
+            document.getElementById('modal-player').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-player-name').focus(), 100);
+        }
+
+        function savePlayerName(e) {
+            e.preventDefault();
+            const name = document.getElementById('input-player-name').value.trim();
+            if (name) {
+                document.getElementById('display-player-name').textContent = name;
+                localStorage.setItem(STORAGE_KEY_PLAYER, name);
+                playSound('correct');
+                closeModal('modal-player');
+                showToast(`ยินดีต้อนรับ "${name}"!`);
+            }
+        }
+
+        function toggleFullscreen() {
+            playSound('click');
+            const icon = document.getElementById('icon-fullscreen');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    icon.className = "fa-solid fa-compress";
+                }).catch(() => {
+                    showToast("เบราว์เซอร์ไม่รองรับโหมดเต็มหน้าจออัตโนมัติ");
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().then(() => {
+                        icon.className = "fa-solid fa-expand";
+                    });
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            loadAppState();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
